@@ -1,0 +1,41 @@
+{
+	"schemaVersion": 1,
+	"id": "sf2shogun",
+	"version": "${version}",
+	"name": "sf2shogun",
+	"description": "Un mod que implementa un boss del juego para moviles shadow figh 2 , llamado shogun",
+	"authors": [
+		"J-Pillman"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/sf2shogun/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.jpillman.sf2.shogun.Sf2shogun"
+		],
+		"client": [
+			"com.jpillman.sf2.shogun.client.Sf2shogunClient"
+		],
+		"fabric-datagen": [
+			"com.jpillman.sf2.shogun.client.Sf2shogunDataGenerator"
+		]
+	},
+	"mixins": [
+		"sf2shogun.mixins.json",
+		{
+			"config": "sf2shogun.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
