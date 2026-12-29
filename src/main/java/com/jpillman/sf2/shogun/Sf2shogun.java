@@ -7,6 +7,11 @@ import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.jpillman.sf2.shogun.entity.ShogunEntity;
+import com.jpillman.sf2.shogun.entity.ShogunEntityTypes;
+
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+
 public class Sf2shogun implements ModInitializer {
 	public static final String MOD_ID = "sf2shogun";
 
@@ -20,8 +25,10 @@ public class Sf2shogun implements ModInitializer {
 		// This code runs as soon as Minecraft is in a mod-load-ready state.
 		// However, some things (like resources) may still be uninitialized.
 		// Proceed with mild caution.
-
-		LOGGER.info("Hello Fabric world!");
+		FabricDefaultAttributeRegistry.register(
+				ShogunEntityTypes.SHOGUN, 
+				ShogunEntity.createShogunAttributes()
+		);
 	}
 
 	public static Identifier id(String path) {
