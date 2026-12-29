@@ -5,7 +5,7 @@ import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.world.World;
 
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;;
+import net.minecraft.entity.attribute.EntityAttributes;
 
 public class ShogunEntity extends PathAwareEntity {
     public ShogunEntity(EntityType<? extends ShogunEntity> entityType, World world) {
