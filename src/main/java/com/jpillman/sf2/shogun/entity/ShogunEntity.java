@@ -16,6 +16,17 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.animation.PlayState;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
+
 public class ShogunEntity extends PathAwareEntity implements GeoEntity {
     private final AnimatableInstanceCache geoCache = 
         GeckoLibUtil.createInstanceCache(this);
@@ -31,10 +42,27 @@ public class ShogunEntity extends PathAwareEntity implements GeoEntity {
             .add(EntityAttributes.GENERIC_ARMOR, 10.0)
             .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40.0);
     }
+    @Override
+    protected void initGoals() {
+        super.initGoals();
+
+        this.goalSelector.add(0, new SwimGoal(this));
+        this.goalSelector.add(2, new MeleeAttackGoal(this, 1.0, true));
+        this.goalSelector.add(5, new WanderAroundFarGoal(this, 0.8));
+        this.goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
+        this.goalSelector.add(7, new LookAroundGoal(this));
+
+        this.targetSelector.add(1, new RevengeGoal(this));
+        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+    }
     private static final RawAnimation IDLE_ANIM = 
             RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = 
             RawAnimation.begin().thenLoop("walk");
+    private static final RawAnimation ATTACK_ANIM =
+            RawAnimation.begin().thenPlay("attack_slash");
+    private static final RawAnimation DEATH_ANIM =
+            RawAnimation.begin().thenPlay("death");
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "Movement", 0, state -> {
@@ -43,9 +71,34 @@ public class ShogunEntity extends PathAwareEntity implements GeoEntity {
             }
             return state.setAndContinue(IDLE_ANIM);
         }));
+        controllers.add(new AnimationController<>(this, "Attack", 0, state ->
+            PlayState.STOP
+        ).triggerableAnim("attack", ATTACK_ANIM));
+        controllers.add(new AnimationController<>(this, "Death", 0, state ->
+            PlayState.STOP
+        ).setAnimationSpeed(1.8)
+        .triggerableAnim("death", DEATH_ANIM));
     }
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.geoCache;
+    }
+    @Override
+    public boolean tryAttack(Entity target) {
+        boolean successful = super.tryAttack(target);
+
+        if (successful && !this.getWorld().isClient) {
+            this.triggerAnim("Attack", "attack");
+        }
+
+        return successful;
+    }
+    @Override
+    public void onDeath(DamageSource damageSource) {
+        super.onDeath(damageSource);
+
+        if (!this.getWorld().isClient) {
+            this.triggerAnim("Death", "death");
+        }
     }
 }
